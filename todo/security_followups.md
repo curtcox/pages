@@ -13,7 +13,7 @@ own origin.
 - HashBin loads verify bytes against the CID, and saves verify the returned CID (`a98d857`).
   Drop this local copy once the SDK verifies (plan A3).
 
-- Saves use the hosted SDK `publish()` (pinned `v0.4.0` with the release's published SRI): the user approves each save on
+- Saves use the hosted SDK `publish()` (pinned `v0.6.0` with the release's published SRI): the user approves each save on
   hashbin.org and this origin holds no HashBin credential. Tokens left by the earlier OAuth
   flow are revoked server-side on the next load, then cleared (plan C1/C2).
 - A share link, `#` project, sample or CID link that would replace work kept in this browser
