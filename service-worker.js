@@ -1,3 +1,3 @@
 importScripts('offline-assets.js');
 self.FragmentKitOfflineConfig={};
-importScripts('vendor/fragment-kit-v0.7.0/src/offline/sw-core.js');
+importScripts('vendor/fragment-kit-v0.8.1/src/offline/sw-core.js');

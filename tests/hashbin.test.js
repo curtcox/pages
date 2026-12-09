@@ -21,7 +21,7 @@ test('saves through HashBin Publish with the pinned SDK and restores redirect sa
  // A redirect cancelled on HashBin restores the source the SDK no longer returns.
  assert.deepEqual(await denied.published('#hashbin_publish=s&error=access_denied'),{error:'The save was cancelled on HashBin.',snapshot});
  await assert.rejects(new HashBinStore().init(),/registered client ID/);
- assert.match(require('node:fs').readFileSync(require('node:path').join(__dirname,'../src/fragment-config.mjs'),'utf8'),/hashbin-sdk-v0\.6\.0\.mjs/);
+ assert.match(require('node:fs').readFileSync(require('node:path').join(__dirname,'../src/fragment-config.mjs'),'utf8'),/hashbin-sdk-v0\.7\.0\.mjs/);
 });
 test('revokes tokens left by the earlier OAuth flow, and only then loads the SDK',async()=>{
  const local=storage();let loaded=0,revoked=0;
