@@ -48,3 +48,31 @@ The `hashbin-client-id` meta value contains the registered public Pages Online c
 ## URL identity and draft recovery
 
 Explicit program, source, example and CID URLs always load their document, independent of browser drafts. Never gate URL loading on a replacement confirmation. The bare homepage opens the default document. Preserve local drafts separately with LocalDrafts and offer Resume saved work. Opening or running a URL must not overwrite saved work; edits retain the previous draft for recovery. Keep stale-load guards and execution isolation.
+
+## Ecosystem principles
+
+This repository is part of the 256t ecosystem and follows
+[PRINCIPLES.md](https://github.com/curtcox/Tools-for-pages-with-state-in-URL-fragments/blob/main/PRINCIPLES.md).
+Where these instructions and the principles disagree, the principles win unless a deviation below
+says otherwise. Do not add an undeclared deviation: if a task needs one, ask the owner, and record
+it here once approved (PRINCIPLES.md §13).
+
+### Deviations
+
+From the first audit against the default branch on 2026-12-09. Each entry is backed by evidence in
+this repository; rules not yet checked are listed separately. Remove an entry when it is fixed.
+
+- **§5.4 (fleet decision pending)** Opening a link runs the document's code in the sandbox unless the
+  link has `run=0`. This follows Fragment Kit's `run` default (`run: params.get('run') !== '0'` in
+  `core/url-state.js`), which conflicts with §5.4 as written. Plan: the owner decides once for the
+  whole fleet, either to make incoming links wait for an explicit Run or to amend §5.4 to allow
+  sandboxed auto-run.
+- **§5.1, §5.2** `legacyWriter` writes new links with the document in the query (`?compressed=` or
+  `?doc=`) instead of the `#v1.` fragment. Plan: remove `legacyWriter`, since the fleet's 0.8.1
+  readers accept `#v1.` (docs/contracts.md "legacyWriter").
+  The project moves to the fragment only above 7,000 characters.
+- **§3.2.1, §12.1.1** `domain-migration.js` hard-codes a fleet-wide origin map (`curtcox.github.io/*`
+  to `*.hashbin.page`), and the same copy is kept in several apps. Plan: build the map from config, or
+  move the module into the kit, or retire it when the migration window ends (owner to decide).
+
+Not yet audited: §5.5 (ZIP import), §7.6, §10.1, §11.
