@@ -1,6 +1,6 @@
 # Pages Online contracts
 
-A buildless, static GitHub Pages editor. Read `todo/master_plan.md` for the design and `README.md` for development. Work directly on `main` and push completed changes as requested in that plan. Shared deployment is gated on the reusable test workflow.
+A buildless, static GitHub Pages editor. Read `todo/master_plan.md` for the design, `TASKS.md` for the work left (see Work tracking), and `README.md` for development. Work directly on `main` and push completed changes as requested in that plan. Shared deployment is gated on the reusable test workflow.
 
 ## Preview isolation
 
@@ -49,6 +49,35 @@ The `hashbin-client-id` meta value contains the registered public Pages Online c
 
 Explicit program, source, example and CID URLs always load their document, independent of browser drafts. Never gate URL loading on a replacement confirmation. The bare homepage opens the default document. Preserve local drafts separately with LocalDrafts and offer Resume saved work. Opening or running a URL must not overwrite saved work; edits retain the previous draft for recovery. Keep stale-load guards and execution isolation.
 
+## Work tracking
+
+Work is tracked in [TASKS.md](TASKS.md), a
+[Tasklines](https://github.com/curtcox/todo/blob/v0.1.0/docs/formats/tasklines.md) list:
+the only record of what is done, in progress and left.
+Plans in `todo/` hold the design; their tasks link to them.
+Run the command line as `npx tasklines` (below as `tl`).
+Use it instead of editing the list by hand when it can make the change: its edits are read back and refused if anything else would change.
+
+1. At the start, `tl next --who claude` lists what you can do (a hook prints it).
+   `tl show REF` explains a task.
+2. Before working on a listed task, claim it: `tl start REF --who claude`. Commit
+   the claim on its own.
+3. Add a note for the next session only when there is something it needs:
+   `tl note REF "…"`, one line.
+4. Finish with evidence, in the commit with the work: `tl done REF --note "…"`.
+   Or give it back with a reason: `tl release REF --who claude --note "…"`. Name
+   the task's `^id` in the commit message.
+5. New work found along the way: `tl add "Title" [fields]`, with `after:` or
+   `needs:` if it waits on something. Don't start it unless asked.
+
+- Never tick a task assigned to someone else, or tagged `#external`; add a note
+  instead. Tasks needing secrets, dashboards, payment or legal decisions are
+  `who:curt`: prepare what can be prepared in code, then say what is left.
+- Never use `--force` to get past a refusal without saying why in a note.
+- Steps within one session stay in the session's own todo list, not here.
+- Never put secrets in the list. Name what is needed: `needs:"npm token"`.
+- CI runs `tl check --strict`, so the list must stay free of warnings.
+
 ## Ecosystem principles
 
 This repository is part of the 256t ecosystem and follows
@@ -65,9 +94,9 @@ this repository; rules not yet checked are listed separately. Remove an entry wh
 - **§5.1, §5.2** `legacyWriter` writes new links with the document in the query (`?compressed=` or
   `?doc=`) instead of the `#v1.` fragment. Plan: remove `legacyWriter`, since the fleet's 0.8.1
   readers accept `#v1.` (docs/contracts.md "legacyWriter").
-  The project moves to the fragment only above 7,000 characters.
+  The project moves to the fragment only above 7,000 characters. Task: `^legacy-writer`.
 - **§3.2.1, §12.1.1** `domain-migration.js` hard-codes a fleet-wide origin map (`curtcox.github.io/*`
   to `*.hashbin.page`), and the same copy is kept in several apps. Plan: build the map from config, or
-  move the module into the kit, or retire it when the migration window ends (owner to decide).
+  move the module into the kit, or retire it when the migration window ends (owner to decide). Task: `^domain-migration`.
 
 Not yet audited: §5.5 (ZIP import), §7.6, §10.1, §11.

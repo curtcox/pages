@@ -4,17 +4,19 @@ Implemented on 2026-10-24 and published at **https://curtcox.github.io/pages/**.
 
 ## Phase checklist
 
-- [x] 1. Buildless skeleton, pinned browser dependencies, independent GitHub Pages deployment and test workflows.
-- [x] 2. Validated file projects, Ace modes/workers, starters, file actions, splitter, live/manual rendering, local restore and crash recovery.
-- [x] 3. HTML/Markdown bundling, CSS imports, SVG assets, module imports/cycles, virtual fetch/XHR, storage shim, navigation, title reporting and loop guards.
-- [x] 4. Console logs/errors, bounded expandable values, repeated-message counts, file/line navigation, annotations, expression evaluation and clear/copy controls.
-- [x] 5. All planned URL forms, compressed project sharing, shortening, QR SVG/PNG downloads and sandboxed page-only mode.
-- [x] 6. HashBin document shape, CID load, hosted `publish()` saves with redirect restore, legacy token revocation and stale-operation guards; registered public client ID configured on 2026-10-25 (OAuth replaced 2026-10-28).
-- [x] 7. Current-file, self-contained HTML and store-only ZIP exports; local text-file import with add/replace.
-- [x] 8. Phone Preview/Code/Console tabs, More menu, scrolling file tabs, touch targets and desktop device widths.
-- [x] 9. Eighteen original samples plus a Markdown guide, generated catalog, searchable/tag-filtered gallery, real 480×270 PNG covers and documentation links.
-- [x] 10. Content-versioned atomic offline cache, availability/update/retry controls, manifest and icons.
-- [x] 11. Unit and browser suites, generated-file checks, independent CI, README and contributor contracts.
+All done; tracked under "Phases" in [TASKS.md](../TASKS.md).
+
+1. Buildless skeleton, pinned browser dependencies, independent GitHub Pages deployment and test workflows.
+2. Validated file projects, Ace modes/workers, starters, file actions, splitter, live/manual rendering, local restore and crash recovery.
+3. HTML/Markdown bundling, CSS imports, SVG assets, module imports/cycles, virtual fetch/XHR, storage shim, navigation, title reporting and loop guards.
+4. Console logs/errors, bounded expandable values, repeated-message counts, file/line navigation, annotations, expression evaluation and clear/copy controls.
+5. All planned URL forms, compressed project sharing, shortening, QR SVG/PNG downloads and sandboxed page-only mode.
+6. HashBin document shape, CID load, hosted `publish()` saves with redirect restore, legacy token revocation and stale-operation guards; registered public client ID configured on 2026-10-25 (OAuth replaced 2026-10-28).
+7. Current-file, self-contained HTML and store-only ZIP exports; local text-file import with add/replace.
+8. Phone Preview/Code/Console tabs, More menu, scrolling file tabs, touch targets and desktop device widths.
+9. Eighteen original samples plus a Markdown guide, generated catalog, searchable/tag-filtered gallery, real 480×270 PNG covers and documentation links.
+10. Content-versioned atomic offline cache, availability/update/retry controls, manifest and icons.
+11. Unit and browser suites, generated-file checks, independent CI, README and contributor contracts.
 
 ## Verification
 
