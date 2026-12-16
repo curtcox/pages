@@ -44,5 +44,6 @@ its deviation from AGENTS.md in the same commit.
 
 - [ ] Remove `legacyWriter`, so new links carry the document in the `#v1.` fragment ^legacy-writer
   §5.1, §5.2. It writes `?compressed=` or `?doc=` today; the fleet's 0.8.1 readers accept `#v1.` (docs/contracts.md "legacyWriter").
-- [ ] Build `domain-migration.js`'s origin map from config, move it into the kit, or retire it when the migration window ends ^domain-migration needs:decide who:curt
+- [ ] Build `domain-migration.js`'s origin map from config, move it into the kit, or retire it when the migration window ends ^domain-migration needs:js
   §3.2.1, §12.1.1. The same fleet-wide map is copied in several apps.
+  Owner 2026-12-16 (asked in session): retire it now. Show a notice first, since unmoved drafts must then be exported by hand; then delete the module and its deviation. Same in every app with a copy
