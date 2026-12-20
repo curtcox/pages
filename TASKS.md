@@ -47,3 +47,26 @@ its deviation from AGENTS.md in the same commit.
 - [ ] Build `domain-migration.js`'s origin map from config, move it into the kit, or retire it when the migration window ends ^domain-migration needs:js
   §3.2.1, §12.1.1. The same fleet-wide map is copied in several apps.
   Owner 2026-12-16 (asked in session): retire it now. Show a notice first, since unmoved drafts must then be exported by hand; then delete the module and its deviation. Same in every app with a copy
+
+## Architecture
+
+From the DRY and module-boundary review of 2026-12-20: put each constant, rule and protocol in one
+declared place, then add checks to `npm run check` and CI that would have flagged the drift.
+
+- [ ] Describe each supported file type once in `project.js` (extension → page, inlined asset, MIME type, Ace mode) and derive every other list from it ^file-types needs:js
+  Today in five places: EXTENSIONS and PAGE in project.js, the asset regex and MIME choice in bundler.js, a second MIME map in preview-runtime.js, the Ace mode map in app.js selectFile, plus loose /\.html?$/ and /\.md$/ tests.
+- [ ] Declare the preview message protocol once (channel, message types, fields, size limits) and check every message against it in `preview.js`, `preview-host.js` and `preview-runtime.js` ^preview-protocol needs:js
+  Limits drift today: 64 MiB twice, 100000 vs 110000, console levels, eval 10000, title 200, hash 1000. Security boundary: the host still runs no user code; run the preview security tests in chromium, firefox and webkit.
+- [ ] Keep the 50-file and 5 MiB project limits in one place and use it in `Project.validate`, the `export.js` import check and its messages ^project-limits needs:js
+  Repeated in project.js:14,23 and export.js:13; state how they relate to config.maxBytes for the envelope.
+- [ ] Make the preview runtime's path resolver from `Project.resolve`'s own source instead of a hand-kept copy ^shared-resolve needs:js after:file-types
+- [ ] Split `app.js` state handling: one `canAutoRun()` rule, one URL writer, one begin-navigation step for the cancel sequence, `fingerprint()` reused, and a state object instead of loose flags ^app-state needs:js after:file-types
+  'auto&&!aiHold' is repeated 5-6 times, the urlState.write call 3 times, the cancel sequence 4 times; shareURLs recomputes the fingerprint by hand. Keep the stale-load guards and their tests.
+- [ ] Make `index.html` match the kit shell, so `app.js` stops removing and moving markup at startup ^shell-markup needs:js,html after:app-state
+- [ ] Identify tools that would have flagged these issues, try them on the current code and recommend which to add, with thresholds ^arch-tools-survey needs:js
+  Candidates: copy-paste detection (jscpd), ESLint rules (complexity, max-statements, max-depth, max-len, no-magic-numbers), module-boundary rules (dependency-cruiser), a repo check for repeated literals such as 'pages-online' and 5*1024*1024. Dev dependencies only: no runtime deps or production build step.
+- [ ] Choose which recommended tools and thresholds to adopt, and whether they belong in this app or fleet-wide in the kit ^arch-tools-decide needs:decide who:curt after:arch-tools-survey
+- [ ] Add the chosen tools to `npm run check`, with a committed baseline that fails only on new findings ^arch-tools-check needs:js after:arch-tools-decide
+  Each architecture task above removes its baseline entries when it lands; the goal is an empty baseline.
+- [ ] Gate deployment and releases on the new checks in the test workflow ^arch-tools-ci needs:js after:arch-tools-check
+  test.yml calls the kit's reusable workflow@v2; confirm it runs npm run check, else add a step here or ask @fk to add one there.
