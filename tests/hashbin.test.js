@@ -19,7 +19,7 @@ test('saves through HashBin Publish with the pinned SDK and restores redirect sa
  const pending=storage(),denied=new HashBinStore({clientId:'test',transactionStorage:pending,loadSDK:async()=>({HashBinClient:Denied})});await denied.init();
  await assert.rejects(denied.publish(payload,snapshot),/cancelled/);assert.equal(pending.getItem('hashbin:pending-publish:test'),null);
  // A redirect cancelled on HashBin restores the source the SDK no longer returns.
- assert.deepEqual(await denied.published('#hashbin_publish=s&error=access_denied'),{error:'The save was cancelled on HashBin.',snapshot});
+ assert.deepEqual(await denied.published('#hashbin_publish=s&error=access_denied'),{error:'The save was cancelled on HashBin.',expected:true,snapshot});
  await assert.rejects(new HashBinStore().init(),/registered client ID/);
  assert.match(require('node:fs').readFileSync(require('node:path').join(__dirname,'../src/fragment-config.mjs'),'utf8'),/hashbin-sdk-v0\.7\.0\.mjs/);
 });
@@ -62,5 +62,5 @@ test('Publish carries sharing choices through approved and cancelled redirects',
  assert.deepEqual(await store.publish(payload,snapshot,share),{redirected:true});assert.deepEqual(clientState,{snapshot,share});
  assert.deepEqual(await store.published('#hashbin_publish=s'),{cid:savedCid,snapshot,share});
  cancelled=true;
- assert.deepEqual(await store.published('#hashbin_publish=s'),{error:'The save was cancelled on HashBin.',snapshot,share});
+ assert.deepEqual(await store.published('#hashbin_publish=s'),{error:'The save was cancelled on HashBin.',expected:true,snapshot,share});
 });

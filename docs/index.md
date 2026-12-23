@@ -18,6 +18,10 @@ QR can show a share link or load a code from the camera, an uploaded image, past
 
 Explicit project, example and CID links open their document independently of saved work. More → Resume saved work restores prior drafts. Invalid links report an error. Editing a linked document retains the previous draft for recovery.
 
+## Report a problem
+
+**Report this problem** beside an error, or the report buttons under More, tell the people who run the site what went wrong. See [what a report holds](problem-reports.md). Nothing is sent until you have seen it and choose to send it.
+
 ## Files and offline
 
 More downloads the current source file, a self-contained HTML page or the whole project ZIP. ZIPs preserve original paths and Markdown text. Renaming a file does not rewrite references.
