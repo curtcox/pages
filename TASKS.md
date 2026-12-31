@@ -58,8 +58,9 @@ declared place, then add checks to `npm run check` and CI that would have flagge
   Today in five places: EXTENSIONS and PAGE in project.js, the asset regex and MIME choice in bundler.js, a second MIME map in preview-runtime.js, the Ace mode map in app.js selectFile, plus loose /\.html?$/ and /\.md$/ tests.
 - [ ] Declare the preview message protocol once (channel, message types, fields, size limits) and check every message against it in `preview.js`, `preview-host.js` and `preview-runtime.js` ^preview-protocol needs:js
   Limits drift today: 64 MiB twice, 100000 vs 110000, console levels, eval 10000, title 200, hash 1000. Security boundary: the host still runs no user code; run the preview security tests in chromium, firefox and webkit.
-- [ ] Keep the 50-file and 5 MiB project limits in one place and use it in `Project.validate`, the `export.js` import check and its messages ^project-limits needs:js
+- [x] Keep the 50-file and 5 MiB project limits in one place and use it in `Project.validate`, the `export.js` import check and its messages ^project-limits needs:js done:2026-12-31
   Repeated in project.js:14,23 and export.js:13; state how they relate to config.maxBytes for the envelope.
+  Done 2026-12-31: MAX_FILES, MAX_BYTES and LIMITS in src/project.js, used by validate(), the import check and their messages; a test keeps config.maxBytes equal to MAX_BYTES.
 - [ ] Make the preview runtime's path resolver from `Project.resolve`'s own source instead of a hand-kept copy ^shared-resolve needs:js after:file-types
 - [ ] Split `app.js` state handling: one `canAutoRun()` rule, one URL writer, one begin-navigation step for the cancel sequence, `fingerprint()` reused, and a state object instead of loose flags ^app-state needs:js after:file-types
   'auto&&!aiHold' is repeated 5-6 times, the urlState.write call 3 times, the cancel sequence 4 times; shareURLs recomputes the fingerprint by hand. Keep the stale-load guards and their tests.

@@ -10,7 +10,7 @@ const Export = {
   project(project) { this.download('pages-project.zip',Zip.zip(project.files),'application/zip'); },
   async importFiles(list,project,replace = false) {
     if (!list.length) return project;
-    if (list.length > 50 || [...list].reduce((n,f)=>n+f.size,0) > 5*1024*1024) throw Error('Import at most 50 text files and 5 MiB.');
+    if (list.length > Project.MAX_FILES || [...list].reduce((n,f)=>n+f.size,0) > Project.MAX_BYTES) throw Error(`Import at most ${Project.LIMITS}.`);
     const files = replace ? [] : project.files.map(f=>({...f}));
     for (const file of list) {
       const name = file.webkitRelativePath || file.name;

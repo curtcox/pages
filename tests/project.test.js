@@ -18,6 +18,20 @@ test('entry fallbacks, first-class Markdown, starters and last-page protection',
 test('size and file count limits apply to UTF-8 bytes',()=>{
   assert.throws(()=>P.validate({files:Array.from({length:51},(_,i)=>({name:i+'.md',text:''}))}),/1–50/);
   assert.throws(()=>P.single('é'.repeat(3*1024*1024)),/5 MiB/);
+  assert.equal(P.LIMITS,'50 text files and 5 MiB');
+});
+test('importing files applies the same limits, before it reads them',async()=>{
+  globalThis.Project = P; require('../src/export.js');
+  const unread = size=>({name:'a.md',size,arrayBuffer(){throw Error('read');}});
+  try {
+    await assert.rejects(Export.importFiles(Array(P.MAX_FILES+1).fill(unread(1)),P.starter()),/^Error: Import at most 50 text files and 5 MiB\.$/);
+    await assert.rejects(Export.importFiles([unread(P.MAX_BYTES+1)],P.starter()),/Import at most/);
+    await assert.rejects(Export.importFiles([unread(P.MAX_BYTES)],P.starter()),/^Error: read$/);
+  } finally { delete globalThis.Project; delete globalThis.Export; }
+});
+test('the saved envelope has the same limit as the files in it',async()=>{
+  const {config} = await import('../src/fragment-config.mjs');
+  assert.equal(config.maxBytes,P.MAX_BYTES);
 });
 test('references resolve from nested pages without crossing the project root',()=>{
   assert.equal(P.resolve('docs/index.md','../images/a.svg#one'),'images/a.svg');

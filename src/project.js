@@ -2,6 +2,11 @@
 'use strict';
 const EXTENSIONS = new Set(['html','htm','css','js','mjs','md','json','svg','txt','csv','xml']);
 const PAGE = /\.(html?|md)$/i;
+// What one project may hold. MAX_BYTES counts file text alone; config.maxBytes, the same
+// figure, bounds the whole saved envelope (names, JSON escapes and the copy in `src`), so a
+// project near this limit can be edited and exported but is refused when saved to HashBin.
+const MAX_FILES = 50, MAX_MIB = 5, MAX_BYTES = MAX_MIB * 1024 * 1024;
+const LIMITS = `${MAX_FILES} text files and ${MAX_MIB} MiB`;
 const bytes = text => new TextEncoder().encode(text).length;
 function validName(name) {
   return typeof name === 'string' && name.length <= 240 && name.split('/').every(part => /^[A-Za-z0-9._-]+$/.test(part) && part !== '.' && part !== '..') && EXTENSIONS.has(name.split('.').pop().toLowerCase());
@@ -11,7 +16,7 @@ function entry(files) {
   return files.find(f => /\.html?$/i.test(f.name))?.name || files.find(f => /\.md$/i.test(f.name))?.name;
 }
 function validate(project) {
-  if (!project || !Array.isArray(project.files) || !project.files.length || project.files.length > 50) throw Error('A project needs 1–50 text files.');
+  if (!project || !Array.isArray(project.files) || !project.files.length || project.files.length > MAX_FILES) throw Error(`A project needs 1–${MAX_FILES} text files.`);
   const names = new Set(); let total = 0;
   const files = project.files.map(file => {
     if (!file || !validName(file.name)) throw Error('Use relative file paths with letters, numbers, dots, underscores or hyphens and a supported text extension.');
@@ -20,7 +25,7 @@ function validate(project) {
     names.add(file.name); total += bytes(file.text);
     return { name: file.name, text: file.text };
   });
-  if (total > 5 * 1024 * 1024) throw Error('Project exceeds the 5 MiB limit.');
+  if (total > MAX_BYTES) throw Error(`Project exceeds the ${MAX_MIB} MiB limit.`);
   const fallback = entry(files);
   if (!fallback) throw Error('Keep at least one HTML or Markdown page in the project.');
   return { files, entry: names.has(project.entry) && PAGE.test(project.entry) ? project.entry : fallback, active: names.has(project.active) ? project.active : fallback };
@@ -50,6 +55,6 @@ function starter(kind = 'default') {
   if (kind === 'blank') return validate({ files: [{ name:'index.html',text:'<!doctype html>\n<html lang="en">\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Untitled</title>\n<h1>A fresh page</h1>\n</html>\n' }] });
   return validate({files:[{name:'index.html',text:html},{name:'style.css',text:css},{name:'script.js',text:"document.querySelector('#hello').addEventListener('click', () => {\n  document.querySelector('#message').textContent = 'Hello from your page!';\n  console.log('Hello, world!');\n});\n"}]});
 }
-const Project = { validName, validate, entry, single, add, rename, remove, resolve, starter, PAGE, bytes, template: name => /\.html?$/i.test(name) ? starter('blank').files[0].text : /\.md$/i.test(name) ? '# A fresh page\n' : '' };
+const Project = { MAX_FILES, MAX_BYTES, LIMITS, validName, validate, entry, single, add, rename, remove, resolve, starter, PAGE, bytes, template: name => /\.html?$/i.test(name) ? starter('blank').files[0].text : /\.md$/i.test(name) ? '# A fresh page\n' : '' };
 if (typeof module !== 'undefined') module.exports = Project; else globalThis.Project = Project;
 })();
