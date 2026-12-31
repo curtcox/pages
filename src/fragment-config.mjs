@@ -11,14 +11,8 @@ export const type={type:'pages',settingsKeys:[],fileName:'project.json',contentT
  parseLegacy:text=>type.normalize({pages:Project.single(text)})};
 export const fromDocument=value=>type.normalize(value).pages;
 export const serializeLegacy=value=>{const doc=type.normalize(value);return kit.bounded(JSON.stringify({format:'hashbin-diagram',version:1,type:'pages',src:doc.src,pages:doc.pages}),config.maxBytes);};
-const legacyWriter=(doc,{url,run,view,compress})=>{
- const key=type.isDefault(doc)?'compressed':'doc';url.searchParams.set(key,compress(type.isDefault(doc)?doc.src:serializeLegacy(doc)));
- // Existing Pages readers already accept the plain envelope fragment. Use it
- // for large projects so source does not exceed HTTP request-line limits.
- if(url.href.length>7000){url.searchParams.delete(key);url.hash=encodeURIComponent(serializeLegacy(doc));}
- if(run===false)url.searchParams.set('run','0');if(view)url.searchParams.set('view','');return url.href;
-};
-const core=kit.createUrlState({config,type,legacyWriter,legacyReaders:[(url,{documents,decompress})=>!url.hash&&!url.searchParams.has('doc')&&url.searchParams.has('compressed')?documents.parse(decompress(url.searchParams.get('compressed'))):null]});
+// New links carry the document in the kit's #v1. fragment. ?compressed=, ?doc= and plain-envelope links are still read.
+const core=kit.createUrlState({config,type,legacyReaders:[(url,{documents,decompress})=>!url.hash&&!url.searchParams.has('doc')&&url.searchParams.has('compressed')?documents.parse(decompress(url.searchParams.get('compressed'))):null]});
 // Page selection is app-owned presentation state, outside the saved project.
 function options(value,opts={}){const pages=fromDocument(value),url=new URL(opts.url??globalThis.location?.href??config.canonicalOrigin),page=opts.page??url.searchParams.get('page');if(page&&page!==pages.entry&&pages.files.some(file=>file.name===page&&Project.PAGE.test(page)))url.searchParams.set('page',page);else url.searchParams.delete('page');return {...opts,url:url.href,view:opts.view===true?'page':opts.view||undefined};}
 export const urlState={...core,parse(href){const intent=core.parse(href),url=new URL(href);return {...intent,view:url.searchParams.has('view'),page:url.searchParams.get('page')};},build:(value,opts)=>core.build(value,options(value,opts)),write:(value,opts)=>core.write(value,options(value,opts))};

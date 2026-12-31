@@ -14,7 +14,8 @@ export class HashBinClient {
       if (outcome === 'cancel') throw new Error('access_denied');
       if (outcome.startsWith('redirect')) {
         sessionStorage.setItem('pagesonline:test:transaction', JSON.stringify({ clientState }));
-        location.href = new URL('./',location.href).href + '#hashbin_publish=fixture' + (outcome === 'redirect-cancel' ? '&error=access_denied' : '&cid=' + saved);
+        // Approval is on another page, so coming back always loads the app again.
+        location.href = new URL('./tests/browser/fixtures/approval.html',location.href).href + '#' + (outcome === 'redirect-cancel' ? 'error=access_denied' : 'cid=' + saved);
         return { redirected: true };
       }
       return { cid: saved };

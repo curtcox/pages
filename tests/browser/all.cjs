@@ -179,13 +179,13 @@ async function until(work,label,timeout=8000){const end=Date.now()+timeout;let l
     await signedOut.route(/\/src\/core\/config\.js$/,async route=>{const response=await route.fetch();await route.fulfill({response,body:(await response.text()).replace('validateFeedbackConfig(input.feedback)',`validateFeedbackConfig({...input.feedback,problemReports:${settings}})`)});});
     await tab.goto(base);await tab.waitForFunction(()=>window.pagesApp&&document.body.dataset.ready==='true');
     await tab.evaluate(()=>pagesApp.setProject({files:[{name:'plantedname.html',text:'<p>planted words here</p><script>console.log("plantedconsole");throw Error("plantedthrow")</script>'}]}));
-    const query=new URL(tab.url()).search;assert.ok(query.length>40);
+    const payload=new URL(tab.url()).hash.slice('#v1.'.length);assert.match(tab.url(),/#v1\./);assert.ok(payload.length>40);
     await tab.waitForFunction(()=>/plantedthrow/.test(document.querySelector('#console-list').textContent));
     await more(tab);await tab.locator('#download').evaluate(select=>{select.value='file';select.dispatchEvent(new Event('change'));});
     await tab.evaluate(()=>{setTimeout(()=>{throw Error('Could not read "planted words here" with api_key=sk-planted1234567890abcdef');});});
     await closeMore(tab);await tab.locator('.fk-error-notice').getByRole('button',{name:'Report this problem'}).click();
     assert.deepEqual(relay.requests,[]);await tab.getByRole('button',{name:'Send report'}).click();await until(async()=>relay.reports.length===1,'report arrives');
-    const {text}=relay.reports[0],report=JSON.parse(text);assert.doesNotMatch(text,/planted/);assert.ok(!text.includes(query.slice(1,40)));
+    const {text}=relay.reports[0],report=JSON.parse(text);assert.doesNotMatch(text,/planted/);assert.ok(!text.includes(payload.slice(0,40)));
     assert.deepEqual(['opened a project','ran the project','downloaded'].filter(what=>!report.steps.some(step=>step.what===what)),[]);
    }finally{await signedOut.close();}
   });

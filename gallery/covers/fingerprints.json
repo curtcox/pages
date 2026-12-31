@@ -1,7 +1,7 @@
 {
   "dependencies": {
     "src/examples.js": "f0a7666e87282538b27d318a8f2a529d9362072e7d6563d77070b98cb268e91d",
-    "src/fragment-config.mjs": "7a418056f3f0795fc991c144d579f3e25c2c5069bc151d3aff2c780a33a00226",
+    "src/fragment-config.mjs": "8ae41eba1bcbbf03fe294b72c7c132ad26cf88f23a95daa1cb7491c00a1c209c",
     "fragment-kit.config.json": "0f634e45fc2177c336b470864eadb7ef6eef39c949356b3682de65c9a4fb0b89",
     "src/bundler.js": "eda7012b73d7cd4e4873830644d4aac04151d5dda22714f2803c3e4a498507cb",
     "src/markdown.js": "ec92ff4f13f269c497f8dd00aa82dbd0176db9de92b6f11a3c448a1809f1087a",

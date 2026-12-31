@@ -95,10 +95,6 @@ it here once approved (PRINCIPLES.md §13).
 From the first audit against the default branch on 2026-12-09. Each entry is backed by evidence in
 this repository; rules not yet checked are listed separately. Remove an entry when it is fixed.
 
-- **§5.1, §5.2** `legacyWriter` writes new links with the document in the query (`?compressed=` or
-  `?doc=`) instead of the `#v1.` fragment. Plan: remove `legacyWriter`, since the fleet's 0.8.1
-  readers accept `#v1.` (docs/contracts.md "legacyWriter").
-  The project moves to the fragment only above 7,000 characters. Task: `^legacy-writer`.
 - **§3.2.1, §12.1.1** `domain-migration.js` hard-codes a fleet-wide origin map (`curtcox.github.io/*`
   to `*.hashbin.page`), and the same copy is kept in several apps. Plan: build the map from config, or
   move the module into the kit, or retire it when the migration window ends (owner to decide). Task: `^domain-migration`.

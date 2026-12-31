@@ -20,3 +20,10 @@ test('shortening accepts only is.gd HTTPS and returns the complete source link o
   client = new ShareClient({timeout:5,fetchLink:()=>new Promise(()=>{})}); assert.equal((await client.shorten(links)).error.code,'timeout');
 });
 test('HashBin Publish returns are not parsed as projects',()=>{const parsed=S.parse('https://curtcox.github.io/pages/#hashbin_publish=abc&cid=x');assert.equal(parsed.kind,'publish');assert.equal(parsed.project,undefined);assert.equal(parsed.run,true);assert.equal(parsed.view,false);});
+test('new links carry the document in the #v1. fragment, never in the query, at any size',()=>{
+  const big = P.validate({files:[{name:'index.md',text:'# Big'},{name:'long.txt',text:Array.from({length:4000},(_,i)=>(i*2654435761%4294967296).toString(36)).join('\n')}]});
+  for(const project of [P.starter(),P.single('# Hello'),big]) {
+    const url = new URL(S.build({url:'https://pages.hashbin.page/?compressed=abc&doc=def',project}).long);
+    assert.match(url.hash,/^#v1\./); assert.equal(url.search,''); assert.deepEqual(S.parse(url.href).project,project);
+  }
+});
