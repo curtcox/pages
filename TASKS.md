@@ -35,7 +35,8 @@ From the master plan's "Phases". Each was one or a few commits pushed to `main`.
 From the master plan's "Risks and open items". The v2 ideas there (binary assets, `.zip`
 import, Emmet, Prettier, collaborative editing) are not planned.
 
-- [ ] Check touch editing with Ace on phones in WebKit; if it tests poorly, fall back to a plain `<textarea>` on phones, keeping tabs and undo ^ace-phones needs:review who:curt
+- [-] Check touch editing with Ace on phones in WebKit; if it tests poorly, fall back to a plain `<textarea>` on phones, keeping tabs and undo ^ace-phones needs:review who:curt
+  Owner 2026-12-31 (asked in session): close the small device checks and say in the docs what has not been tried on real hardware. A bug report reopens it.
 
 ## Ecosystem principles
 
@@ -65,8 +66,9 @@ declared place, then add checks to `npm run check` and CI that would have flagge
 - [ ] Make `index.html` match the kit shell, so `app.js` stops removing and moving markup at startup ^shell-markup needs:js,html after:app-state
 - [ ] Identify tools that would have flagged these issues, try them on the current code and recommend which to add, with thresholds ^arch-tools-survey needs:js
   Candidates: copy-paste detection (jscpd), ESLint rules (complexity, max-statements, max-depth, max-len, no-magic-numbers), module-boundary rules (dependency-cruiser), a repo check for repeated literals such as 'pages-online' and 5*1024*1024. Dev dependencies only: no runtime deps or production build step.
-- [ ] Choose which recommended tools and thresholds to adopt, and whether they belong in this app or fleet-wide in the kit ^arch-tools-decide needs:decide who:curt after:arch-tools-survey
-- [ ] Add the chosen tools to `npm run check`, with a committed baseline that fails only on new findings ^arch-tools-check needs:js after:arch-tools-decide
+- [x] Choose which recommended tools and thresholds to adopt, and whether they belong in this app or fleet-wide in the kit ^arch-tools-decide needs:decide who:curt after:arch-tools-survey done:2026-12-31
+  Owner 2026-12-31 (asked in session): use the rule already chosen elsewhere. After the survey, adopt ESLint and jscpd at pinned versions plus custom scripts, as development tools only; baseline what exists today and fail the build only on new findings. Ask again only if the survey shows this does not fit.
+- [ ] Add the chosen tools to `npm run check`, with a committed baseline that fails only on new findings ^arch-tools-check needs:js after:arch-tools-decide,arch-tools-survey
   Each architecture task above removes its baseline entries when it lands; the goal is an empty baseline.
 - [ ] Gate deployment and releases on the new checks in the test workflow ^arch-tools-ci needs:js after:arch-tools-check
   test.yml calls the kit's reusable workflow@v2; confirm it runs npm run check, else add a step here or ask @fk to add one there.
@@ -82,3 +84,5 @@ declared place, then add checks to `npm run check` and CI that would have flagge
   Claimed with --force: ^diag-ready is external and stays open here, but Fragment Kit v0.12.0 is released
   Fragment Kit v0.12.0: button, offer after errors, steps (opened a project, ran the project, downloaded), docs/problem-reports.md. The kit's contract tests run here signed out against a fake relay: planted text, key and link are absent, nothing is sent before Send, no button without a topic; tests/browser/all.cjs also checks the query link, file names and the preview's console. Chromium and phone size here; CI runs the rest. Off until the owner makes a topic (subetha reports init @you/pages-reports) and sets feedback.problemReports in fragment-kit.config.json.
   Now on Fragment Kit v0.12.1: an error is reported without its message when the document can't be read, and the report panel loads its QR code only when used
+- [ ] Say in the docs what has not been tried on real hardware: touch editing with Ace on phones ^untested-hardware who:claude needs:docs
+  Owner 2026-12-31 (asked in session): close the small device checks and say in the docs what has not been tried on real hardware. A bug report reopens it.
