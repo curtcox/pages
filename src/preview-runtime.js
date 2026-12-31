@@ -2,7 +2,7 @@
 'use strict';
 // This function is serialized into srcdoc. Keep it independent of the editor globals.
 function boot(config) {
-  const { files, page, token } = config;
+  const { files, page, token, types } = config;
   const send = (type, detail = {}) => parent.postMessage({ channel: 'pages-online', token, type, ...detail }, '*');
   const resolve = reference => {
     if (typeof reference !== 'string' || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#|\?)/i.test(reference)) return null;
@@ -11,7 +11,8 @@ function boot(config) {
     for (const part of path.split('/')) { if (!part || part === '.') continue; if (part === '..') { if (!parts.length) return null; parts.pop(); } else parts.push(part); }
     const name = parts.join('/'); return Object.prototype.hasOwnProperty.call(files,name) ? name : null;
   };
-  const mime = name => ({ json:'application/json',svg:'image/svg+xml',html:'text/html',htm:'text/html',css:'text/css',js:'text/javascript',mjs:'text/javascript',xml:'application/xml' }[name.split('.').pop()] || 'text/plain') + ';charset=utf-8';
+  const typeOf = name => types[name.split('.').pop().toLowerCase()]; // Project.TYPES; every project file has one.
+  const mime = name => typeOf(name).mime + ';charset=utf-8';
   function storage() {
     const values = new Map();
     return { get length() { return values.size; }, key: n => [...values.keys()][n] ?? null, getItem: key => values.get(String(key)) ?? null, setItem: (key,value) => { values.set(String(key),String(value)); }, removeItem: key => { values.delete(String(key)); }, clear: () => values.clear() };
@@ -131,7 +132,7 @@ function boot(config) {
     const href = anchor.getAttribute('href');
     if (href.startsWith('#')) return;
     const name = resolve(href);
-    if (name && /\.(html?|md)$/i.test(name)) { event.preventDefault(); send('navigate',{page:name,hash:href.includes('#') ? href.slice(href.indexOf('#')) : ''}); }
+    if (name && typeOf(name).page) { event.preventDefault(); send('navigate',{page:name,hash:href.includes('#') ? href.slice(href.indexOf('#')) : ''}); }
     else if (/^(https?:|\/\/|mailto:|tel:)/i.test(href)) { anchor.target = '_blank'; anchor.rel = 'noopener noreferrer'; }
   });
   function title() { send('title',{title:document.title.slice(0,200)}); }

@@ -1,7 +1,16 @@
 (() => {
 'use strict';
-const EXTENSIONS = new Set(['html','htm','css','js','mjs','md','json','svg','txt','csv','xml']);
-const PAGE = /\.(html?|md)$/i;
+// Every file type a project may hold, by extension. `mode` is the editor's; `mime` is what the preview serves.
+// `page` files can be opened, and `script` files imported. `asset` files are put inside a built page where it names them.
+const HTML = {mime:'text/html',mode:'html',page:'html'}, SCRIPT = {mime:'text/javascript',mode:'javascript',script:true};
+const TYPES = {
+  html: HTML, htm: HTML, md: {mime:'text/plain',mode:'markdown',page:'markdown'},
+  css: {mime:'text/css',mode:'css'}, js: SCRIPT, mjs: SCRIPT,
+  json: {mime:'application/json',mode:'json',asset:true}, svg: {mime:'image/svg+xml',mode:'svg',asset:true},
+  xml: {mime:'application/xml',mode:'xml',asset:true}, txt: {mime:'text/plain',mode:'text',asset:true}, csv: {mime:'text/plain',mode:'text',asset:true}
+};
+const typeOf = name => { const extension = /\.([^.\/]+)$/.exec(name)?.[1].toLowerCase(); return extension && Object.hasOwn(TYPES,extension) ? TYPES[extension] : undefined; };
+const isPage = name => Boolean(typeOf(name)?.page), isHTML = name => typeOf(name)?.page === 'html', isMarkdown = name => typeOf(name)?.page === 'markdown';
 // What one project may hold. MAX_BYTES counts file text alone; config.maxBytes, the same
 // figure, bounds the whole saved envelope (names, JSON escapes and the copy in `src`), so a
 // project near this limit can be edited and exported but is refused when saved to HashBin.
@@ -9,11 +18,11 @@ const MAX_FILES = 50, MAX_MIB = 5, MAX_BYTES = MAX_MIB * 1024 * 1024;
 const LIMITS = `${MAX_FILES} text files and ${MAX_MIB} MiB`;
 const bytes = text => new TextEncoder().encode(text).length;
 function validName(name) {
-  return typeof name === 'string' && name.length <= 240 && name.split('/').every(part => /^[A-Za-z0-9._-]+$/.test(part) && part !== '.' && part !== '..') && EXTENSIONS.has(name.split('.').pop().toLowerCase());
+  return typeof name === 'string' && name.length <= 240 && name.split('/').every(part => /^[A-Za-z0-9._-]+$/.test(part) && part !== '.' && part !== '..') && Boolean(typeOf(name));
 }
 function entry(files) {
   for (const name of ['index.html','index.md','README.md']) if (files.some(f => f.name === name)) return name;
-  return files.find(f => /\.html?$/i.test(f.name))?.name || files.find(f => /\.md$/i.test(f.name))?.name;
+  return files.find(f => isHTML(f.name))?.name || files.find(f => isMarkdown(f.name))?.name;
 }
 function validate(project) {
   if (!project || !Array.isArray(project.files) || !project.files.length || project.files.length > MAX_FILES) throw Error(`A project needs 1–${MAX_FILES} text files.`);
@@ -28,7 +37,7 @@ function validate(project) {
   if (total > MAX_BYTES) throw Error(`Project exceeds the ${MAX_MIB} MiB limit.`);
   const fallback = entry(files);
   if (!fallback) throw Error('Keep at least one HTML or Markdown page in the project.');
-  return { files, entry: names.has(project.entry) && PAGE.test(project.entry) ? project.entry : fallback, active: names.has(project.active) ? project.active : fallback };
+  return { files, entry: names.has(project.entry) && isPage(project.entry) ? project.entry : fallback, active: names.has(project.active) ? project.active : fallback };
 }
 function single(text) { const name = /^\s*(?:<!doctype\s+html|<html\b|<(?:head|body|h[1-6]|div|p|style|script)\b)/i.test(text) ? 'index.html' : 'index.md'; return validate({ files: [{ name, text }] }); }
 function add(project, name, text = '') { return validate({ ...project, active: name, files: [...project.files, { name, text }] }); }
@@ -36,7 +45,7 @@ function rename(project, oldName, name) {
   if (!project.files.some(f => f.name === oldName)) throw Error('File not found.');
   return validate({ ...project, entry: project.entry === oldName ? name : project.entry, active: project.active === oldName ? name : project.active, files: project.files.map(f => f.name === oldName ? { ...f, name } : f) });
 }
-function remove(project, name) { const files = project.files.filter(f => f.name !== name); if (!files.some(f => PAGE.test(f.name))) throw Error('Keep at least one HTML or Markdown page in the project.'); return validate({ ...project, files }); }
+function remove(project, name) { const files = project.files.filter(f => f.name !== name); if (!files.some(f => isPage(f.name))) throw Error('Keep at least one HTML or Markdown page in the project.'); return validate({ ...project, files }); }
 function resolve(from, reference) {
   if (typeof reference !== 'string' || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#|\?)/i.test(reference)) return null;
   let path; try { path = decodeURIComponent(reference.split(/[?#]/)[0]); } catch (_) { return null; }
@@ -55,6 +64,6 @@ function starter(kind = 'default') {
   if (kind === 'blank') return validate({ files: [{ name:'index.html',text:'<!doctype html>\n<html lang="en">\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Untitled</title>\n<h1>A fresh page</h1>\n</html>\n' }] });
   return validate({files:[{name:'index.html',text:html},{name:'style.css',text:css},{name:'script.js',text:"document.querySelector('#hello').addEventListener('click', () => {\n  document.querySelector('#message').textContent = 'Hello from your page!';\n  console.log('Hello, world!');\n});\n"}]});
 }
-const Project = { MAX_FILES, MAX_BYTES, LIMITS, validName, validate, entry, single, add, rename, remove, resolve, starter, PAGE, bytes, template: name => /\.html?$/i.test(name) ? starter('blank').files[0].text : /\.md$/i.test(name) ? '# A fresh page\n' : '' };
+const Project = { MAX_FILES, MAX_BYTES, LIMITS, validName, validate, entry, single, add, rename, remove, resolve, starter, TYPES, typeOf, isPage, isHTML, isMarkdown, bytes, template: name => isHTML(name) ? starter('blank').files[0].text : isMarkdown(name) ? '# A fresh page\n' : '' };
 if (typeof module !== 'undefined') module.exports = Project; else globalThis.Project = Project;
 })();

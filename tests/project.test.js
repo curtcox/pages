@@ -38,3 +38,12 @@ test('references resolve from nested pages without crossing the project root',()
   assert.equal(P.resolve('docs/index.md','./about.md?x=1'),'docs/about.md');
   for (const ref of ['../../x.md','https://example.com','//cdn/a.js','#section','data:text/plain,hi','%xx.md']) assert.equal(P.resolve('index.md',ref),null);
 });
+test('each file type is described once, and every part of the app reads that table',()=>{
+  const fs=require('node:fs'),read=name=>fs.readFileSync(require('node:path').join(__dirname,'../src',name),'utf8');
+  for(const [extension,type] of Object.entries(P.TYPES)) {
+    assert.ok(P.validName('a.'+extension)); assert.equal(P.typeOf('dir.x/A.'+extension.toUpperCase()),type);
+    assert.ok(type.mime&&type.mode); assert.ok(fs.existsSync(require('node:path').join(__dirname,'../ace/mode-'+type.mode+'.js')),extension+' has an editor mode');
+  }
+  for(const name of ['a.png','a','a.','.constructor','a.constructor','html','a.html/b']) assert.equal(P.typeOf(name),undefined,name);
+  for(const file of ['app.js','bundler.js','preview-runtime.js','fragment-config.mjs']) assert.doesNotMatch(read(file),/html\?|\\\.md|image\/svg|'markdown'/,file);
+});

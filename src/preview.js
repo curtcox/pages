@@ -12,7 +12,7 @@ class Preview {
   }
   render(page = this.page || this.getProject().entry,hash = '') {
     const project = this.getProject();
-    if (!project.files.some(f=>f.name === page && Project.PAGE.test(f.name))) page = project.entry;
+    if (!project.files.some(f=>f.name === page && Project.isPage(f.name))) page = project.entry;
     this.page = page; this.token = crypto.randomUUID(); this.onNavigate?.(page,this.history.length > 0);
     const html = Bundler.build(project,page,{token:this.token,hash}).html;
     if (html.length > 64 * 1024 * 1024) throw Error('The bundled preview exceeds 64 MiB. Reduce the project size.');
@@ -47,7 +47,7 @@ class Preview {
       let size; try { size = JSON.stringify(d.args).length; } catch (_) { return; } if (size > 100000) return;
       const where = this.getProject().files.some(f=>f.name === d.file) && Number.isInteger(d.line) && d.line > 0 && d.line < 1000000 ? {file:d.file,line:d.line} : {};
       this.onConsole?.({...where,level:d.level,args:d.args});
-    } else if (d.type === 'navigate' && typeof d.page === 'string' && this.getProject().files.some(f=>f.name === d.page && Project.PAGE.test(f.name))) this.navigate(d.page,typeof d.hash === 'string' ? d.hash.slice(0,1000) : '');
+    } else if (d.type === 'navigate' && typeof d.page === 'string' && this.getProject().files.some(f=>f.name === d.page && Project.isPage(f.name))) this.navigate(d.page,typeof d.hash === 'string' ? d.hash.slice(0,1000) : '');
     else if (d.type === 'title' && typeof d.title === 'string') this.onTitle?.(d.title.slice(0,200));
     else if (d.type === 'ready') this.onReady?.();
     else if (d.type === 'clear') this.onClear?.();

@@ -55,8 +55,9 @@ its deviation from AGENTS.md in the same commit.
 From the DRY and module-boundary review of 2026-12-20: put each constant, rule and protocol in one
 declared place, then add checks to `npm run check` and CI that would have flagged the drift.
 
-- [ ] Describe each supported file type once in `project.js` (extension → page, inlined asset, MIME type, Ace mode) and derive every other list from it ^file-types needs:js
+- [x] Describe each supported file type once in `project.js` (extension → page, inlined asset, MIME type, Ace mode) and derive every other list from it ^file-types needs:js done:2026-12-31
   Today in five places: EXTENSIONS and PAGE in project.js, the asset regex and MIME choice in bundler.js, a second MIME map in preview-runtime.js, the Ace mode map in app.js selectFile, plus loose /\.html?$/ and /\.md$/ tests.
+  Done 2026-12-31: TYPES in src/project.js describes each type once (page, asset, script, MIME type, editor mode); the editor, bundler, preview and link code read it. The preview runtime receives it in its settings. XML files put inside a page are now application/xml, as the preview already served them.
 - [ ] Declare the preview message protocol once (channel, message types, fields, size limits) and check every message against it in `preview.js`, `preview-host.js` and `preview-runtime.js` ^preview-protocol needs:js
   Limits drift today: 64 MiB twice, 100000 vs 110000, console levels, eval 10000, title 200, hash 1000. Security boundary: the host still runs no user code; run the preview security tests in chromium, firefox and webkit.
 - [x] Keep the 50-file and 5 MiB project limits in one place and use it in `Project.validate`, the `export.js` import check and its messages ^project-limits needs:js done:2026-12-31

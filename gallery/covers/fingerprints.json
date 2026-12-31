@@ -1,14 +1,14 @@
 {
   "dependencies": {
     "src/examples.js": "f0a7666e87282538b27d318a8f2a529d9362072e7d6563d77070b98cb268e91d",
-    "src/fragment-config.mjs": "8ae41eba1bcbbf03fe294b72c7c132ad26cf88f23a95daa1cb7491c00a1c209c",
+    "src/fragment-config.mjs": "9a06002dfb7bbb98b8718bc2f3ba6ee83f7115fec8bac589d158779ca006bd2e",
     "fragment-kit.config.json": "0f634e45fc2177c336b470864eadb7ef6eef39c949356b3682de65c9a4fb0b89",
-    "src/bundler.js": "eda7012b73d7cd4e4873830644d4aac04151d5dda22714f2803c3e4a498507cb",
+    "src/bundler.js": "671bfc2c5a13f3ae3a27068946a98ccd2e8c2f905f63196fc128ccd0f2748b71",
     "src/markdown.js": "ec92ff4f13f269c497f8dd00aa82dbd0176db9de92b6f11a3c448a1809f1087a",
-    "src/preview-runtime.js": "42a865d19b6cd78fc71e74fdb7112c38657f185248a150eebd64feb875b34a49",
+    "src/preview-runtime.js": "a0a14aba377b007c1baecad01d16a3c5cefce2ffc05f1dda18a5f6b18b260596",
     "src/loop-guard.js": "beaea101665d50e761847c1329fb887e8eaa56a330f9d05438ea316a5b3cf815",
     "scripts/render-page-previews.mjs": "0af6eac2e60c987e4da6b9dfaa497537ee36b16bed20f606a630363742713495",
-    "gallery/previews/clock.png": "9e8b8a633a6d1a7b47649e84f4b70b7a5b98e7f0c5ee5af3f83fd2d1a823ede1",
+    "gallery/previews/clock.png": "d18d25df43ac302484ab581f006c1aaf467cecaeb12dbd53e0a1bbd4ee795dbb",
     "gallery/previews/counter.png": "2a4422ae08b9ec13db281f73692af719d463fd4e4f846efc301026a81a225da9",
     "gallery/previews/css-art.png": "bfe57953f816c3c640136d3ae497c261680577f5415fc57225afc4a5706af7cc",
     "gallery/previews/draw.png": "b062ad50d1c59019a09ca09f2b32dcff8d0f73b85f9c78bc574338c3f43941a1",
@@ -32,7 +32,7 @@
   "examples": {
     "clock": {
       "document": "324f7f0c7320ed0260a7346dac555958c39345ff73bf9688eb3790cd89517599",
-      "cover": "30b520dbeb680308482c1d2c4af49b79b8449d339e6f3d1be9f45200d6f41854"
+      "cover": "0b6afc1c5697f5a4a7f710c173077cdbc1d78e9bad62c9adfe227db2f4e35c47"
     },
     "counter": {
       "document": "6d7187a7468a01fb56dc0b5c57549701f76d9b6dc83443e3870ef3b4056850c6",

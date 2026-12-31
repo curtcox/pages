@@ -12,17 +12,17 @@ const scriptText = text => text.replace(/<\/script/gi,'<\\/script');
 function build(project, page = project.entry, { runtime = true, guard = true, token = '', hash = '', DOMParser: Parser = globalThis.DOMParser } = {}) {
   project = Project.validate(project);
   const files = Object.fromEntries(project.files.map(f => [f.name,f.text]));
-  if (!Object.prototype.hasOwnProperty.call(files,page) || !Project.PAGE.test(page)) throw Error('Preview page not found.');
-  let html = /\.md$/i.test(page) ? Markdown.render(files[page],{name:page,hasStyle:Object.prototype.hasOwnProperty.call(files,Project.resolve(page,'style.css')) || Object.prototype.hasOwnProperty.call(files,'style.css'),stylePath:Object.prototype.hasOwnProperty.call(files,Project.resolve(page,'style.css')) ? 'style.css' : '/style.css'}) : files[page];
+  if (!Object.prototype.hasOwnProperty.call(files,page) || !Project.isPage(page)) throw Error('Preview page not found.');
+  let html = Project.isMarkdown(page) ? Markdown.render(files[page],{name:page,hasStyle:Object.prototype.hasOwnProperty.call(files,Project.resolve(page,'style.css')) || Object.prototype.hasOwnProperty.call(files,'style.css'),stylePath:Object.prototype.hasOwnProperty.call(files,Project.resolve(page,'style.css')) ? 'style.css' : '/style.css'}) : files[page];
   // linkedom's parser needs a document shell for fragment-only pages; browsers add it automatically.
   if (!/<html[\s>]/i.test(html)) html = '<!doctype html><html><head></head><body>' + html + '</body></html>';
   const doc = new Parser().parseFromString(html,'text/html');
   const local = (from,path) => { const name = Project.resolve(from,path); return name && Object.prototype.hasOwnProperty.call(files,name) ? name : null; };
   const asset = (from,path) => {
     const name = local(from,path);
-    if (!name || !/\.(svg|txt|json|csv|xml)$/i.test(name)) return path;
-    const mime = /\.svg$/i.test(name) ? 'image/svg+xml' : /\.json$/i.test(name) ? 'application/json' : 'text/plain';
-    return dataURL(files[name],mime) + (path.includes('#') ? path.slice(path.indexOf('#')) : '');
+    const type = name && Project.typeOf(name);
+    if (!type?.asset) return path;
+    return dataURL(files[name],type.mime) + (path.includes('#') ? path.slice(path.indexOf('#')) : '');
   };
   function css(source,from,seen = new Set()) {
     if (seen.has(from)) return '/* Cyclic stylesheet import omitted. */';
@@ -74,7 +74,7 @@ function build(project, page = project.entry, { runtime = true, guard = true, to
     if (src && !name) continue;
     const from = name || page;
     let source = name ? files[name] : script.textContent;
-    if (!name && !/\.md$/i.test(page) && original) {
+    if (!name && !Project.isMarkdown(page) && original) {
       const offset = html.slice(0,original.index + original[0].indexOf('>')+1).split('\n').length-1;
       offsets.push({file:page,lineOffset:offset}); source = '\n'.repeat(offset) + source;
     }
@@ -89,12 +89,12 @@ function build(project, page = project.entry, { runtime = true, guard = true, to
   }
   if (hasModule) {
     const imports = {};
-    for (const file of project.files.filter(f=>/\.(m?js)$/i.test(f.name))) imports[fake+file.name] = dataURL(js(file.text,file.name,true),'text/javascript');
+    for (const file of project.files.filter(f=>Project.typeOf(f.name).script)) imports[fake+file.name] = dataURL(js(file.text,file.name,true),'text/javascript');
     const map = doc.createElement('script'); map.type = 'importmap'; map.textContent = JSON.stringify({imports}).replace(/</g,'\\u003c'); doc.head.insertBefore(map,doc.head.firstChild);
   }
   if (runtime) {
     // A page base tag must not change resolution of our own project paths.
-    const script = doc.createElement('script'); script.textContent = scriptText(Runtime.source({files,page,token,hash})); doc.head.insertBefore(script,doc.head.firstChild);
+    const script = doc.createElement('script'); script.textContent = scriptText(Runtime.source({files,page,token,hash,types:Project.TYPES})); doc.head.insertBefore(script,doc.head.firstChild);
   }
   return { html: '<!doctype html>\n' + doc.documentElement.outerHTML, offsets };
 }

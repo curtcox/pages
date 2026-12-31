@@ -56,7 +56,7 @@ function selectFile(name,line) {
   const previousActive=project.active;project.active = name; changing = true;
   const text = project.files.find(f=>f.name === name).text;
   if (editor) {
-    const mode = ({html:'html',htm:'html',css:'css',js:'javascript',mjs:'javascript',md:'markdown',json:'json',svg:'svg',xml:'xml'})[name.split('.').pop().toLowerCase()] || 'text';
+    const {mode} = Project.typeOf(name);
     // Keep independent undo/selection state for each file.
     let saved = sessions.get(name);
     if (!saved || saved.getValue() !== text) { saved = ace.createEditSession(text,'ace/mode/'+mode); saved.setTabSize(2); saved.setUseSoftTabs(true); saved.setUseWrapMode(true); sessions.set(name,saved); saved.on('change',changed); }
@@ -82,7 +82,7 @@ function renderTabs() {
     $('file-tabs').append(button);
   }
 }
-function fileDialog() { $('file-name').value = project.active; $('entry-file').disabled = !Project.PAGE.test(project.active); $('file-dialog').showModal(); }
+function fileDialog() { $('file-name').value = project.active; $('entry-file').disabled = !Project.isPage(project.active); $('file-dialog').showModal(); }
 const consoleView = new ConsoleView({list:$('console-list'),badge:$('console-count'),onLocation:selectFile,onEval:expression=>preview.eval(expression)});
 const preview = new Preview({iframe:$('preview'),getProject:()=>project,onConsole:entry=>{
   consoleView.add(entry); $('mobile-console-count').textContent = $('console-count').textContent;
@@ -114,7 +114,7 @@ function shareOptions(){return {view:shareMode.value==='view',run:$('share-run')
 const store=new HashBinStore({legacyStorage:local,shareOptions});
 const panelURLs={...urlState,link:(input,cid)=>ShareLinks.build({url:input,project:snapshot(),cid,...shareOptions()}).href};
 const panel=new HashBinPanel({store,urlState:panelURLs,container:menu,getSnapshot:snapshot,getFingerprint:fingerprint,
- async onLoad(value,cid){setProject(value,{cid,render:false,localEdit:false,cancelLoad:false});const page=new URL(location.href).searchParams.get('page');if(project.files.some(file=>file.name===page&&Project.PAGE.test(page)))preview.page=page;updateURL();if(cid)history.replaceState(null,'',urlState.link(location.href,cid));closeMore();if(auto&&!aiHold)run();else $('view-run').hidden=!view;
+ async onLoad(value,cid){setProject(value,{cid,render:false,localEdit:false,cancelLoad:false});const page=new URL(location.href).searchParams.get('page');if(project.files.some(file=>file.name===page&&Project.isPage(page)))preview.page=page;updateURL();if(cid)history.replaceState(null,'',urlState.link(location.href,cid));closeMore();if(auto&&!aiHold)run();else $('view-run').hidden=!view;
   recordOpen(value,cid?{kind:'cid',source:cid}:{record:false});},
  onDetached:result=>{void libraryReady?.then(()=>libraryPanel?.published(result));},
  onSaved(cid,fp,link){urlState.cancel();savedCID=cid;savedFingerprint=fp;history.replaceState(null,'',urlState.link(location.href,cid));if(qrSave){qrSave=false;panel.dialog.close();qr.open(link);}}
@@ -194,7 +194,7 @@ async function openURL(){
   else if(parsed.kind==='source'){next=fromDocument(parsed.doc);recordOpen(parsed.doc,{kind:'link'});}
   else if(parsed.kind==='example'){const sample=Examples.catalog.find(sample=>sample.id===parsed.id);if(!sample)throw Error('Sample not found. Choose one from the gallery.');next=sample.project;recordOpen(sample.project,{record:false});}
   else if(parsed.kind==='none'){next=Project.starter();recordOpen(next,{record:false});}
-  if(next){setProject(next,{cid,render:false,update:false,localEdit:false,cancelLoad:false});const page=returnedShare?.page??parsed.page;if(project.files.some(file=>file.name===page&&Project.PAGE.test(page)))preview.page=page;}
+  if(next){setProject(next,{cid,render:false,update:false,localEdit:false,cancelLoad:false});const page=returnedShare?.page??parsed.page;if(project.files.some(file=>file.name===page&&Project.isPage(page)))preview.page=page;}
   if(returnedShare){setAuto(!crashed&&returnedShare.run!==false);shareMode.value=returnedShare.view?'view':'editor';$('share-run').checked=returnedShare.run!==false;}
   if(parsed.kind==='cid'){await panel.load(parsed.cid);if(own!==navigationRevision)return;if(panel.status.textContent==='Loaded from HashBin.')recordStep('opened a project',{from:'cid',files:project.files.length});else notice(panel.status.textContent);}
   else{if(parsed.kind==='example'||parsed.kind==='publish'){updateURL();if(cid)history.replaceState(null,'',urlState.link(location.href,cid));}recordStep('opened a project',{from:parsed.kind,files:project.files.length});if(auto&&!aiHold)run();else $('view-run').hidden=!view;}
