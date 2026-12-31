@@ -72,6 +72,10 @@ A one-page HTML download includes its local styles/scripts/assets and leaves lin
 
 Loop instrumentation preserves source line numbers; inserted code shifts columns. It does not cover inline event attributes, eval, huge allocations, or expensive regexes. The sandbox allows networking; do not include secrets in shared projects. Browser storage is best-effort; download a backup of work you want to keep.
 
+## Not tried on real hardware
+
+The code editor's touch controls were tested with simulated phones, not on real ones. If you see a problem there, please open an issue.
+
 ## Deployment and credits
 
 Pushes to `main` use the shared, test-gated GitHub Pages workflow. PRs run unit/generated-file checks, independent published-pin verification, shared contracts and the original real-preview suites in Chromium, Firefox and WebKit.

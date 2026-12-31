@@ -84,5 +84,6 @@ declared place, then add checks to `npm run check` and CI that would have flagge
   Claimed with --force: ^diag-ready is external and stays open here, but Fragment Kit v0.12.0 is released
   Fragment Kit v0.12.0: button, offer after errors, steps (opened a project, ran the project, downloaded), docs/problem-reports.md. The kit's contract tests run here signed out against a fake relay: planted text, key and link are absent, nothing is sent before Send, no button without a topic; tests/browser/all.cjs also checks the query link, file names and the preview's console. Chromium and phone size here; CI runs the rest. Off until the owner makes a topic (subetha reports init @you/pages-reports) and sets feedback.problemReports in fragment-kit.config.json.
   Now on Fragment Kit v0.12.1: an error is reported without its message when the document can't be read, and the report panel loads its QR code only when used
-- [ ] Say in the docs what has not been tried on real hardware: touch editing with Ace on phones ^untested-hardware who:claude needs:docs
+- [x] Say in the docs what has not been tried on real hardware: touch editing with Ace on phones ^untested-hardware who:claude needs:docs done:2026-12-31
   Owner 2026-12-31 (asked in session): close the small device checks and say in the docs what has not been tried on real hardware. A bug report reopens it.
+  Done 2026-12-31: README.md, "Not tried on real hardware".
