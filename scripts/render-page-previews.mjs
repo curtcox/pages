@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process';
 import http from 'node:http';
 const require = createRequire(import.meta.url), { catalog } = require('../src/examples.js');
 const root = new URL('../',import.meta.url), target = new URL('gallery/previews/',root);
-const renderer = await Promise.all(['src/bundler.js','src/markdown.js','src/preview-protocol.js','src/preview-runtime.js','src/loop-guard.js','vendor/marked.min.js'].map(file=>fs.readFile(new URL(file,root))));
+const renderer = await Promise.all(['src/project.js','src/bundler.js','src/markdown.js','src/preview-protocol.js','src/preview-runtime.js','src/loop-guard.js','vendor/marked.min.js'].map(file=>fs.readFile(new URL(file,root))));
 const fingerprint = sample => { const hash = createHash('sha256').update(JSON.stringify(sample)); for (const source of renderer) hash.update(source); return hash.digest('hex'); };
 if (process.argv.includes('--check')) {
   const saved = JSON.parse(await fs.readFile(new URL('fingerprints.json',target),'utf8'));

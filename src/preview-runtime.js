@@ -1,17 +1,12 @@
 (() => {
 'use strict';
+const Project = typeof module !== 'undefined' ? require('./project.js') : globalThis.Project;
 const Protocol = typeof module !== 'undefined' ? require('./preview-protocol.js') : globalThis.PreviewProtocol;
 // This function is serialized into srcdoc. Keep it independent of the editor globals.
-function boot(config, protocol) {
+function boot(config, protocol, resolvePath) {
   const { files, page, token, types } = config;
   const send = (type, detail = {}) => parent.postMessage(protocol.make(token,type,detail),'*');
-  const resolve = reference => {
-    if (typeof reference !== 'string' || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#|\?)/i.test(reference)) return null;
-    let path; try { path = decodeURIComponent(reference.split(/[?#]/)[0]); } catch (_) { return null; }
-    const parts = path.startsWith('/') ? [] : page.split('/').slice(0,-1);
-    for (const part of path.split('/')) { if (!part || part === '.') continue; if (part === '..') { if (!parts.length) return null; parts.pop(); } else parts.push(part); }
-    const name = parts.join('/'); return Object.prototype.hasOwnProperty.call(files,name) ? name : null;
-  };
+  const resolve = reference => { const name = resolvePath(page,reference); return name !== null && Object.prototype.hasOwnProperty.call(files,name) ? name : null; };
   const typeOf = name => types[name.split('.').pop().toLowerCase()]; // Project.TYPES; every project file has one.
   const mime = name => typeOf(name).mime + ';charset=utf-8';
   function storage() {
@@ -143,6 +138,6 @@ function boot(config, protocol) {
   });
   addEventListener('load',() => setTimeout(() => send('ready'),80));
 }
-const PreviewRuntime = { boot, source: config => `(${boot.toString()})(${JSON.stringify(config).replace(/</g,'\\u003c')},${Protocol.source});` };
+const PreviewRuntime = { boot, source: config => `(${boot.toString()})(${JSON.stringify(config).replace(/</g,'\\u003c')},${Protocol.source},${Project.resolve.toString()});` };
 if (typeof module !== 'undefined') module.exports = PreviewRuntime; else globalThis.PreviewRuntime = PreviewRuntime;
 })();

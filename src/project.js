@@ -46,6 +46,7 @@ function rename(project, oldName, name) {
   return validate({ ...project, entry: project.entry === oldName ? name : project.entry, active: project.active === oldName ? name : project.active, files: project.files.map(f => f.name === oldName ? { ...f, name } : f) });
 }
 function remove(project, name) { const files = project.files.filter(f => f.name !== name); if (!files.some(f => isPage(f.name))) throw Error('Keep at least one HTML or Markdown page in the project.'); return validate({ ...project, files }); }
+// Also serialized into each preview. Keep it independent of everything outside it.
 function resolve(from, reference) {
   if (typeof reference !== 'string' || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#|\?)/i.test(reference)) return null;
   let path; try { path = decodeURIComponent(reference.split(/[?#]/)[0]); } catch (_) { return null; }

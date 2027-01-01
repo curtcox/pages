@@ -32,3 +32,10 @@ test('nested Markdown pages inherit project style.css, with sibling styles takin
   let doc=parse(bundle({'docs/about.md':'# About','style.css':'h1{color:purple}'},'docs/about.md'));assert.match(doc.querySelector('style').textContent,/purple/);
   doc=parse(bundle({'docs/about.md':'# About','style.css':'h1{color:purple}','docs/style.css':'h1{color:green}'},'docs/about.md'));assert.match(doc.querySelector('style').textContent,/green/);
 });
+test('a running preview finds files with the same rule as the editor',()=>{
+  const Runtime=require('../src/preview-runtime.js'),Project=require('../src/project.js');
+  const source=Runtime.source({files:{},page:'index.html',token:'t',types:Project.TYPES});
+  assert.ok(source.includes(Project.resolve.toString()));
+  const copy=(0,eval)('('+Project.resolve.toString()+')');
+  for(const [from,ref] of [['a/b.html','../c.css'],['a/b.html','/x/./y.js?q#h'],['b.html','../../x'],['b.html','%xx'],['b.html','//cdn/x.js'],['b.html',null]]) assert.equal(copy(from,ref),Project.resolve(from,ref));
+});
