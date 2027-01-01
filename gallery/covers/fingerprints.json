@@ -5,10 +5,10 @@
     "fragment-kit.config.json": "0f634e45fc2177c336b470864eadb7ef6eef39c949356b3682de65c9a4fb0b89",
     "src/bundler.js": "671bfc2c5a13f3ae3a27068946a98ccd2e8c2f905f63196fc128ccd0f2748b71",
     "src/markdown.js": "ec92ff4f13f269c497f8dd00aa82dbd0176db9de92b6f11a3c448a1809f1087a",
-    "src/preview-runtime.js": "a0a14aba377b007c1baecad01d16a3c5cefce2ffc05f1dda18a5f6b18b260596",
+    "src/preview-runtime.js": "201a3e3dc4a9f2bb18be352229ec77cf607b6577009b8ff5545d4f5ee2456d4c",
     "src/loop-guard.js": "beaea101665d50e761847c1329fb887e8eaa56a330f9d05438ea316a5b3cf815",
-    "scripts/render-page-previews.mjs": "0af6eac2e60c987e4da6b9dfaa497537ee36b16bed20f606a630363742713495",
-    "gallery/previews/clock.png": "d18d25df43ac302484ab581f006c1aaf467cecaeb12dbd53e0a1bbd4ee795dbb",
+    "scripts/render-page-previews.mjs": "0a07bc42c64dcff36a862f59dfabd63912bd724da7b8e719bb8b7fa5fafcb710",
+    "gallery/previews/clock.png": "fd20dde5bc5a8ee57254b0e411c2d0b8970740f58a18ca7c6818e72b6ec27843",
     "gallery/previews/counter.png": "2a4422ae08b9ec13db281f73692af719d463fd4e4f846efc301026a81a225da9",
     "gallery/previews/css-art.png": "bfe57953f816c3c640136d3ae497c261680577f5415fc57225afc4a5706af7cc",
     "gallery/previews/draw.png": "b062ad50d1c59019a09ca09f2b32dcff8d0f73b85f9c78bc574338c3f43941a1",
@@ -32,7 +32,7 @@
   "examples": {
     "clock": {
       "document": "324f7f0c7320ed0260a7346dac555958c39345ff73bf9688eb3790cd89517599",
-      "cover": "0b6afc1c5697f5a4a7f710c173077cdbc1d78e9bad62c9adfe227db2f4e35c47"
+      "cover": "e9056ea53c35eafc9b8267bf393bddbb5f77ea5d22aa78af26c541987262549e"
     },
     "counter": {
       "document": "6d7187a7468a01fb56dc0b5c57549701f76d9b6dc83443e3870ef3b4056850c6",

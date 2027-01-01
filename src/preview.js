@@ -15,7 +15,7 @@ class Preview {
     if (!project.files.some(f=>f.name === page && Project.isPage(f.name))) page = project.entry;
     this.page = page; this.token = crypto.randomUUID(); this.onNavigate?.(page,this.history.length > 0);
     const html = Bundler.build(project,page,{token:this.token,hash}).html;
-    if (html.length > 64 * 1024 * 1024) throw Error('The bundled preview exceeds 64 MiB. Reduce the project size.');
+    if (html.length > PreviewProtocol.MAX_HTML) throw Error('The bundled preview exceeds 64 MiB. Reduce the project size.');
     clearTimeout(this.hostTimer);
     this.pending = html;
     this.hostTimer = setTimeout(() => {
@@ -35,22 +35,22 @@ class Preview {
   back() { const page = this.history.pop(); if (page) this.render(page); }
   stop() { clearTimeout(this.hostTimer); this.pending=null; this.token=crypto.randomUUID(); this.iframe.src='about:blank'; }
   reset() { this.history = []; this.page = null; }
-  eval(expression) { this.iframe.contentWindow.postMessage({channel:'pages-online',token:this.token,type:'eval',expression},this.activeURL.origin); }
+  post(type,detail) { this.iframe.contentWindow.postMessage(PreviewProtocol.make(this.token,type,detail),this.activeURL.origin); }
+  eval(expression) { this.post('eval',{expression}); }
   message(event) {
-    const d = event.data;
-    if (event.source !== this.iframe.contentWindow || event.origin !== this.activeURL.origin || !d || typeof d !== 'object' || d.channel !== 'pages-online' || d.token !== this.token) return;
-    if (d.type === 'host-ready' && typeof this.pending === 'string') {
+    if (event.source !== this.iframe.contentWindow || event.origin !== this.activeURL.origin) return;
+    // The host relays the page's messages, so they are checked as the page's here too.
+    const d = PreviewProtocol.read(event.data,this.token,'host') || PreviewProtocol.read(event.data,this.token,'page');
+    const file = name => this.getProject().files.some(f=>f.name === name);
+    if (d?.type === 'host-ready' && typeof this.pending === 'string') {
       clearTimeout(this.hostTimer);
       const html = this.pending; this.pending = null;
-      this.iframe.contentWindow.postMessage({channel:'pages-online',token:this.token,type:'render',html},this.activeURL.origin);
-    } else if (d.type === 'console' && ['log','info','warn','error','debug','table','dir'].includes(d.level) && Array.isArray(d.args) && d.args.length <= 100) {
-      let size; try { size = JSON.stringify(d.args).length; } catch (_) { return; } if (size > 100000) return;
-      const where = this.getProject().files.some(f=>f.name === d.file) && Number.isInteger(d.line) && d.line > 0 && d.line < 1000000 ? {file:d.file,line:d.line} : {};
-      this.onConsole?.({...where,level:d.level,args:d.args});
-    } else if (d.type === 'navigate' && typeof d.page === 'string' && this.getProject().files.some(f=>f.name === d.page && Project.isPage(f.name))) this.navigate(d.page,typeof d.hash === 'string' ? d.hash.slice(0,1000) : '');
-    else if (d.type === 'title' && typeof d.title === 'string') this.onTitle?.(d.title.slice(0,200));
-    else if (d.type === 'ready') this.onReady?.();
-    else if (d.type === 'clear') this.onClear?.();
+      this.post('render',{html});
+    } else if (d?.type === 'console') this.onConsole?.({...(d.line && file(d.file) ? {file:d.file,line:d.line} : {}),level:d.level,args:d.args});
+    else if (d?.type === 'navigate' && file(d.page) && Project.isPage(d.page)) this.navigate(d.page,d.hash || '');
+    else if (d?.type === 'title') this.onTitle?.(d.title);
+    else if (d?.type === 'ready') this.onReady?.();
+    else if (d?.type === 'clear') this.onClear?.();
   }
 }
 globalThis.Preview = Preview;

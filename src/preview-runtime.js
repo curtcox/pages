@@ -1,9 +1,10 @@
 (() => {
 'use strict';
+const Protocol = typeof module !== 'undefined' ? require('./preview-protocol.js') : globalThis.PreviewProtocol;
 // This function is serialized into srcdoc. Keep it independent of the editor globals.
-function boot(config) {
+function boot(config, protocol) {
   const { files, page, token, types } = config;
-  const send = (type, detail = {}) => parent.postMessage({ channel: 'pages-online', token, type, ...detail }, '*');
+  const send = (type, detail = {}) => parent.postMessage(protocol.make(token,type,detail),'*');
   const resolve = reference => {
     if (typeof reference !== 'string' || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#|\?)/i.test(reference)) return null;
     let path; try { path = decodeURIComponent(reference.split(/[?#]/)[0]); } catch (_) { return null; }
@@ -106,7 +107,7 @@ function boot(config) {
   }
   let quota = 0; setInterval(() => { quota = 0; },1000);
   function log(level,args,where = {}) { if (++quota > 200) return; send('console',{level,args:args.map(v => summarize(v)),...where}); }
-  for (const level of ['log','info','warn','error','debug','table','dir']) {
+  for (const level of protocol.LEVELS) {
     const original = console[level]?.bind(console);
     console[level] = (...args) => { log(level,args,locationFrom(new Error().stack)); original?.(...args); };
   }
@@ -123,9 +124,9 @@ function boot(config) {
     const error = new Error(`Loop stopped after 1 s on ${file} line ${line}`); error.pagesFile = file; error.pagesLine = line; throw error;
   };
   addEventListener('message',event => {
-    if (event.source !== parent || event.data?.channel !== 'pages-online' || event.data.token !== token || event.data.type !== 'eval' || typeof event.data.expression !== 'string' || event.data.expression.length > 10000) return;
+    const message = event.source === parent ? protocol.read(event.data,token,'editor') : null; if (message?.type !== 'eval') return;
     deadline = performance.now() + 1000;
-    try { log('log',[(0,eval)(event.data.expression)]); } catch (error) { log('error',[error],locationFrom(error.stack)); }
+    try { log('log',[(0,eval)(message.expression)]); } catch (error) { log('error',[error],locationFrom(error.stack)); }
   });
   document.addEventListener('click',event => {
     const anchor = event.target.closest?.('a[href]'); if (!anchor || event.defaultPrevented || anchor.hasAttribute('download')) return;
@@ -135,13 +136,13 @@ function boot(config) {
     if (name && typeOf(name).page) { event.preventDefault(); send('navigate',{page:name,hash:href.includes('#') ? href.slice(href.indexOf('#')) : ''}); }
     else if (/^(https?:|\/\/|mailto:|tel:)/i.test(href)) { anchor.target = '_blank'; anchor.rel = 'noopener noreferrer'; }
   });
-  function title() { send('title',{title:document.title.slice(0,200)}); }
+  function title() { send('title',{title:document.title}); }
   addEventListener('DOMContentLoaded',() => {
     title(); new MutationObserver(title).observe(document.head,{childList:true,subtree:true,characterData:true});
     if (config.hash) { try { document.getElementById(decodeURIComponent(config.hash.slice(1)))?.scrollIntoView(); } catch (_) {} }
   });
   addEventListener('load',() => setTimeout(() => send('ready'),80));
 }
-const PreviewRuntime = { boot, source: config => `(${boot.toString()})(${JSON.stringify(config).replace(/</g,'\\u003c')});` };
+const PreviewRuntime = { boot, source: config => `(${boot.toString()})(${JSON.stringify(config).replace(/</g,'\\u003c')},${Protocol.source});` };
 if (typeof module !== 'undefined') module.exports = PreviewRuntime; else globalThis.PreviewRuntime = PreviewRuntime;
 })();
